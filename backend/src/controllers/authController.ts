@@ -4,7 +4,7 @@ import { generateJWT } from "../utils/generateJWT.ts";
 import { generateRT } from "../utils/generateRT.ts";
 import { type Response, type Request } from "express";
 
-const clearCookies = (res: Response) => {
+export const clearCookies = (res: Response) => {
   res.cookie("jwt", "", {
     httpOnly: true,
     expires: new Date(0),
@@ -37,7 +37,6 @@ export const register = async (req: Request, res: Response) => {
       await tx.orm.public.UserPreferences.create({
         userId: user.id,
         currency: "pln",
-        reminders: false,
         timezone: "Europe/Warsaw",
       });
       return user;
@@ -56,6 +55,7 @@ export const register = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
+    console.log(error);
     return res.status(500).json({
       error: "Failed to create account.",
     });

@@ -2,6 +2,7 @@ import React from "react";
 import ProtectedRoute from "../components/layouts/ProtectedRoute";
 import AppLayout from "../components/layouts/AppLayout";
 import SettingsForm from "../features/settings/components/SettingsForm";
+import AccountSettingsForm from "../features/settings/components/AccountSettingsForm";
 
 const Settings = () => {
   return (
@@ -14,6 +15,7 @@ const Settings = () => {
           </div>
         </div>
         <SettingsForm />
+        <AccountSettingsForm />
       </AppLayout>
     </ProtectedRoute>
   );

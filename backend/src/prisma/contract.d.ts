@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'34710ccfcf0a7ca93a0d0e32e045447c8ad248d6f1c0cd02df4fab2010bab8f3'>;
+  StorageHashBase<'fb75ad91cfb5f123745949fe0fceaca2fedc64d89dbd1fafd26787ddf7b11ceb'>;
 export type ExecutionHash =
   ExecutionHashBase<'ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00'>;
 export type ProfileHash =
@@ -280,6 +280,7 @@ export type FieldOutputTypes = {
       readonly billingDate: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly userId: Char<36>;
       readonly subscriptionId: Char<36>;
     };
     readonly User: {
@@ -296,7 +297,7 @@ export type FieldOutputTypes = {
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly language: CodecTypes['pg/text@1']['output'];
       readonly monthlyBudget: CodecTypes['pg/float8@1']['output'] | null;
-      readonly reminders: CodecTypes['pg/bool@1']['output'];
+      readonly emailNotifications: CodecTypes['pg/bool@1']['output'];
       readonly theme: CodecTypes['pg/text@1']['output'];
       readonly timezone: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -344,6 +345,7 @@ export type FieldInputTypes = {
       readonly billingDate: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly userId: CodecTypes['sql/char@1']['input'];
       readonly subscriptionId: CodecTypes['sql/char@1']['input'];
     };
     readonly User: {
@@ -360,7 +362,7 @@ export type FieldInputTypes = {
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly language: CodecTypes['pg/text@1']['input'];
       readonly monthlyBudget: CodecTypes['pg/float8@1']['input'] | null;
-      readonly reminders: CodecTypes['pg/bool@1']['input'];
+      readonly emailNotifications: CodecTypes['pg/bool@1']['input'];
       readonly theme: CodecTypes['pg/text@1']['input'];
       readonly timezone: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -409,6 +411,7 @@ export type StorageColumnTypes = {
       readonly price: CodecTypes['pg/float8@1']['output'];
       readonly subscriptionId: Char<36>;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly userId: Char<36>;
     };
     readonly user: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -421,10 +424,10 @@ export type StorageColumnTypes = {
     readonly userPreferences: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly emailNotifications: CodecTypes['pg/bool@1']['output'];
       readonly id: Char<36>;
       readonly language: CodecTypes['pg/text@1']['output'];
       readonly monthlyBudget: CodecTypes['pg/float8@1']['output'] | null;
-      readonly reminders: CodecTypes['pg/bool@1']['output'];
       readonly theme: CodecTypes['pg/text@1']['output'];
       readonly timezone: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -473,6 +476,7 @@ export type StorageColumnInputTypes = {
       readonly price: CodecTypes['pg/float8@1']['input'];
       readonly subscriptionId: CodecTypes['sql/char@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly userId: CodecTypes['sql/char@1']['input'];
     };
     readonly user: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -485,10 +489,10 @@ export type StorageColumnInputTypes = {
     readonly userPreferences: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly emailNotifications: CodecTypes['pg/bool@1']['input'];
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly language: CodecTypes['pg/text@1']['input'];
       readonly monthlyBudget: CodecTypes['pg/float8@1']['input'] | null;
-      readonly reminders: CodecTypes['pg/bool@1']['input'];
       readonly theme: CodecTypes['pg/text@1']['input'];
       readonly timezone: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -541,6 +545,7 @@ export namespace Models {
     billingDate: CodecTypes['pg/timestamptz-string@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    userId: Char<36>;
     subscriptionId: Char<36>;
     subscription: public_Subscription;
     readonly [RelationKeys]?: 'subscription';
@@ -551,7 +556,7 @@ export namespace Models {
     currency: CodecTypes['pg/text@1']['output'];
     language: CodecTypes['pg/text@1']['output'];
     monthlyBudget: CodecTypes['pg/float8@1']['output'] | null;
-    reminders: CodecTypes['pg/bool@1']['output'];
+    emailNotifications: CodecTypes['pg/bool@1']['output'];
     theme: CodecTypes['pg/text@1']['output'];
     timezone: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -807,6 +812,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                 };
+                readonly userId: {
+                  readonly nativeType: 'character';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 36 };
+                };
                 readonly subscriptionId: {
                   readonly nativeType: 'character';
                   readonly codecId: 'sql/char@1';
@@ -918,10 +929,14 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/float8@1';
                   readonly nullable: true;
                 };
-                readonly reminders: {
+                readonly emailNotifications: {
                   readonly nativeType: 'bool';
                   readonly codecId: 'pg/bool@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                 };
                 readonly theme: {
                   readonly nativeType: 'text';
@@ -1257,6 +1272,14 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
               };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 36 };
+                };
+              };
               readonly subscriptionId: {
                 readonly nullable: false;
                 readonly type: {
@@ -1290,6 +1313,7 @@ type ContractBase = Omit<
                 readonly billingDate: { readonly column: 'billingDate' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
                 readonly subscriptionId: { readonly column: 'subscriptionId' };
               };
             };
@@ -1374,7 +1398,7 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
-              readonly reminders: {
+              readonly emailNotifications: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
@@ -1412,7 +1436,7 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly language: { readonly column: 'language' };
                 readonly monthlyBudget: { readonly column: 'monthlyBudget' };
-                readonly reminders: { readonly column: 'reminders' };
+                readonly emailNotifications: { readonly column: 'emailNotifications' };
                 readonly theme: { readonly column: 'theme' };
                 readonly timezone: { readonly column: 'timezone' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

@@ -2,12 +2,12 @@ import type { Response, Request } from "express";
 import { db } from "../prisma/db";
 export const setPreferences = async (req: Request, res: Response) => {
   const { id: userId } = req.user;
-  const { currency, language, monthlyBudget, reminders } = req.body;
+  const { currency, language, monthlyBudget, emailNotifications } = req.body;
   await db.orm.public.UserPreferences.where({ userId }).update({
     currency,
     language,
     monthlyBudget,
-    reminders,
+    emailNotifications,
   });
   res
     .status(201)
@@ -22,20 +22,34 @@ export const getPreferences = async (req: Request, res: Response) => {
   if (!preferences) {
     return res.status(404).json({ error: "User preferences not found." });
   }
-  const { currency, language, monthlyBudget, reminders, theme, timezone } =
-    preferences;
-  res
-    .status(200)
-    .json({
-      status: "success",
-      data: { currency, language, monthlyBudget, reminders, theme, timezone },
-    });
+  const {
+    currency,
+    language,
+    monthlyBudget,
+    emailNotifications,
+    theme,
+    timezone,
+  } = preferences;
+  res.status(200).json({
+    status: "success",
+    data: {
+      currency,
+      language,
+      monthlyBudget,
+      emailNotifications,
+      theme,
+      timezone,
+    },
+  });
 };
 
 export const editPreferences = async (req: Request, res: Response) => {
   const { id: userId } = req.user;
-  const { currency } = req.body;
-  await db.orm.public.UserPreferences.where({ userId }).update({ currency });
+  const { currency, emailNotifications } = req.body;
+  await db.orm.public.UserPreferences.where({ userId }).update({
+    currency,
+    emailNotifications,
+  });
   res
     .status(200)
     .json({ status: "success", message: "Preferences successfully updated." });

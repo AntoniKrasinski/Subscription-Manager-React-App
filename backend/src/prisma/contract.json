@@ -428,6 +428,16 @@
                   "codecId": "pg/timestamptz-string@1",
                   "kind": "scalar"
                 }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/char@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 36
+                  }
+                }
               }
             },
             "relations": {
@@ -470,6 +480,9 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
                 }
               },
               "namespaceId": "public",
@@ -566,6 +579,13 @@
                   "kind": "scalar"
                 }
               },
+              "emailNotifications": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -587,13 +607,6 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/float8@1",
-                  "kind": "scalar"
-                }
-              },
-              "reminders": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -638,6 +651,9 @@
                 "currency": {
                   "column": "currency"
                 },
+                "emailNotifications": {
+                  "column": "emailNotifications"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -646,9 +662,6 @@
                 },
                 "monthlyBudget": {
                   "column": "monthlyBudget"
-                },
-                "reminders": {
-                  "column": "reminders"
                 },
                 "theme": {
                   "column": "theme"
@@ -957,6 +970,14 @@
                   },
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "userId": {
+                  "codecId": "sql/char@1",
+                  "nativeType": "character",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 36
+                  }
                 }
               },
               "foreignKeys": [
@@ -1086,6 +1107,15 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "emailNotifications": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "sql/char@1",
                   "nativeType": "character",
@@ -1107,11 +1137,6 @@
                   "codecId": "pg/float8@1",
                   "nativeType": "float8",
                   "nullable": true
-                },
-                "reminders": {
-                  "codecId": "pg/bool@1",
-                  "nativeType": "bool",
-                  "nullable": false
                 },
                 "theme": {
                   "codecId": "pg/text@1",
@@ -1177,7 +1202,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "34710ccfcf0a7ca93a0d0e32e045447c8ad248d6f1c0cd02df4fab2010bab8f3"
+    "storageHash": "fb75ad91cfb5f123745949fe0fceaca2fedc64d89dbd1fafd26787ddf7b11ceb"
   },
   "execution": {
     "executionHash": "ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00",

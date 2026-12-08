@@ -66,7 +66,7 @@ export interface UserPreferences {
   currency: Currency;
   language: string;
   monthlyBudget: number;
-  reminders: boolean;
+  emailNotifications: boolean;
   theme: string;
   timezone: string;
 }

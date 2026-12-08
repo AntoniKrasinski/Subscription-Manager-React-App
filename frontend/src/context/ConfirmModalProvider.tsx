@@ -5,6 +5,8 @@ import { ConfirmModalContext, type ConfirmAction } from "./confirmModalContext";
 interface PendingConfirm {
   onConfirm: ConfirmAction;
   text: string;
+  critical: boolean;
+  passcode: string;
 }
 
 const deafultText = "Are you sure you want to do this?";
@@ -12,8 +14,12 @@ const deafultText = "Are you sure you want to do this?";
 export const ConfirmModalProvider = ({ children }: { children: ReactNode }) => {
   const [pending, setPending] = useState<PendingConfirm | null>(null);
 
-  const confirmModal = (onConfirm: ConfirmAction, text = deafultText) =>
-    setPending({ onConfirm, text });
+  const confirmModal = (
+    onConfirm: ConfirmAction,
+    text = deafultText,
+    critical = false,
+    passcode = "I understand",
+  ) => setPending({ onConfirm, text, critical, passcode });
 
   const closeModal = () => setPending(null);
 
@@ -30,6 +36,8 @@ export const ConfirmModalProvider = ({ children }: { children: ReactNode }) => {
           onConfirm={handleConfirm}
           onCancel={closeModal}
           text={pending.text}
+          critical={pending.critical}
+          passcode={pending.passcode}
         />
       )}
     </ConfirmModalContext.Provider>

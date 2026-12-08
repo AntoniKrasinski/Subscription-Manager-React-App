@@ -23,6 +23,7 @@ export const useEditPreferences = () => {
 
 const editPreferences = async (data: {
   currency: "pln" | "usd";
+  emailNotifications: boolean;
 }): Promise<void> => {
   await api.patch("/preferences", data);
 };

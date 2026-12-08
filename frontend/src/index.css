@@ -442,6 +442,17 @@ textarea:disabled {
   color: white;
 }
 
+.dangerButton {
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 0;
+  background-color: var(--color-danger-soft);
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--color-danger);
+}
+
 .cancelButton {
   font-weight: 600;
   cursor: pointer;
@@ -450,6 +461,23 @@ textarea:disabled {
   background-color: #f1f3f7;
   padding: 12px 20px;
   color: var(--text-muted);
+}
+.softButton {
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 0;
+  background-color: var(--color-primary-soft);
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--color-primary);
+}
+.softButton:disabled,
+.bigButton:disabled,
+.dangerButton:disabled,
+.cancelButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 @media (max-width: 639px) {

@@ -52,22 +52,22 @@ model SubscriptionsHistory {
   billingDate    TimestamptzString
   createdAt      TimestamptzString @default(now())
   updatedAt      TimestamptzString @default(now())
-
+  userId         Char(36)
   subscriptionId Char(36)
   subscription   Subscription      @relation(fields:[subscriptionId], references:[id])
 }
 
 model UserPreferences {
-  id            Char(36)          @id(map: "UserPreferences_pkey") @default(uuid())
-  createdAt     TimestamptzString @default(now())
-  currency      String
-  language      String            @default("en")
-  monthlyBudget Float?
-  reminders     Boolean
-  theme         String            @default("light")
-  timezone      String
-  updatedAt     TimestamptzString @default(now())
-  userId        Char(36)          @unique
+  id                 Char(36)          @id(map: "UserPreferences_pkey") @default(uuid())
+  createdAt          TimestamptzString @default(now())
+  currency           String
+  language           String            @default("en")
+  monthlyBudget      Float?
+  emailNotifications Boolean           @default(false)
+  theme              String            @default("light")
+  timezone           String
+  updatedAt          TimestamptzString @default(now())
+  userId             Char(36)          @unique
 
   @@check(expression: "(currency = ANY (ARRAY['pln'::text, 'usd'::text]))", map: "UserPreferences_currency_check_f9dd20e4")
   @@check(expression: "(language = ANY (ARRAY['pl'::text, 'en'::text]))", map: "UserPreferences_language_check_a3491bd7")

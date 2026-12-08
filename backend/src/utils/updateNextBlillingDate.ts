@@ -35,6 +35,7 @@ export const updateBillings = async () => {
           currency: subscription.currency,
           price: subscription.price,
           subscriptionId: subscription.id as Char<36>,
+          userId: subscription.userId as Char<36>,
         });
 
         await tx.orm.public.Subscription.where({
