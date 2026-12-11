@@ -1,7 +1,12 @@
 import { db } from "../prisma/db";
 import { Char } from "@prisma/orm-postgres/target/codec-types";
 
-const getNextBillingDate = (billingDate: string, billingCycle: string) => {
+const getNextBillingDate = (
+  billingDate: string,
+  billingCycle: string,
+  customBillingInterval?: number | null,
+  customBillingIntervalUnit?: string | null,
+) => {
   const nextBilling = new Date(billingDate);
 
   switch (billingCycle) {
@@ -16,7 +21,36 @@ const getNextBillingDate = (billingDate: string, billingCycle: string) => {
     case "yearly":
       nextBilling.setFullYear(nextBilling.getFullYear() + 1);
       break;
+
+    case "custom":
+      if (!customBillingInterval || !customBillingIntervalUnit) {
+        throw new Error("Missing custom billing interval.");
+      }
+
+      switch (customBillingIntervalUnit) {
+        case "day":
+          nextBilling.setDate(nextBilling.getDate() + customBillingInterval);
+          break;
+
+        case "week":
+          nextBilling.setDate(
+            nextBilling.getDate() + customBillingInterval * 7,
+          );
+          break;
+
+        case "month":
+          nextBilling.setMonth(nextBilling.getMonth() + customBillingInterval);
+          break;
+
+        case "year":
+          nextBilling.setFullYear(
+            nextBilling.getFullYear() + customBillingInterval,
+          );
+          break;
+      }
+      break;
   }
+
   return nextBilling.toISOString();
 };
 
@@ -48,7 +82,7 @@ export const updateBillings = async () => {
         });
       }
     } catch (error) {
-      console.log("Error on updating next billing date of subscription.");
+      console.log("Error while updating next billing date of subscription.");
     }
   });
 };
