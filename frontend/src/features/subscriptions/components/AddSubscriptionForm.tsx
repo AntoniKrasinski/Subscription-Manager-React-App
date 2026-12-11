@@ -35,6 +35,8 @@ const AddSubscriptionForm = ({
         title: "",
         showImage: true,
         billingCycle: "monthly",
+        customBillingInterval: undefined,
+        customBillingIntervalUnit: undefined,
         category: "Other",
         currency: userPreferences.data?.currency,
         isFreeTrial: false,
@@ -45,11 +47,12 @@ const AddSubscriptionForm = ({
   const title = useWatch({ control, name: "title" });
   const showImage = useWatch({ control, name: "showImage" });
   const isFreeTrial = useWatch({ control, name: "isFreeTrial" });
+  const billingCycle = useWatch({ control, name: "billingCycle" });
 
   return (
     <ModalLayout onClick={() => setIsOpen(false)}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold">Dodaj subskrypcję</h2>
+        <h2 className="text-xl font-semibold">Add Subscription</h2>
       </div>
 
       <form
@@ -61,12 +64,12 @@ const AddSubscriptionForm = ({
         <section className="flex flex-col gap-4">
           <div className="flex items-end gap-4">
             <div className="formField flex-1 min-w-0">
-              <label htmlFor="title">Nazwa subskrypcji</label>
+              <label htmlFor="title">Subscription Name</label>
               <input
                 id="title"
                 type="text"
                 {...register("title")}
-                placeholder="np. Netflix"
+                placeholder="e.g. Netflix"
                 required
               />
             </div>
@@ -82,7 +85,7 @@ const AddSubscriptionForm = ({
 
           <div className="grid grid-cols-[1fr_120px] gap-3">
             <div className="formField">
-              <label htmlFor="price">Cena</label>
+              <label htmlFor="price">Price</label>
               <input
                 id="price"
                 type="number"
@@ -107,17 +110,18 @@ const AddSubscriptionForm = ({
         <section className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="formField">
-              <label htmlFor="billingCycle">Cykl rozliczeniowy</label>
-              <select id="billingCycle" {...register("billingCycle")}>
+              <label htmlFor="billingCycle">Billing cycle</label>
+              <select id="billingCycle"  {...register("billingCycle")} required>
                 <option value="weekly">Tygodniowo</option>
                 <option value="monthly">Miesięcznie</option>
                 <option value="yearly">Rocznie</option>
+                <option value="custom">Custom</option>
               </select>
             </div>
 
             <div className="formField">
-              <label htmlFor="category">Kategoria</label>
-              <select id="category" {...register("category")} required>
+              <label htmlFor="category">Category</label>
+              <select id="category"  {...register("category")} required>
                 <option value="" disabled>
                   Select a category
                 </option>
@@ -130,6 +134,37 @@ const AddSubscriptionForm = ({
             </div>
           </div>
         </section>
+
+        {billingCycle === "custom" && (
+          <section className="flex flex-col gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="formField">
+                <label
+                  htmlFor="customBillingInterval"
+                  
+                >
+                  Billing Interval
+                </label>
+                <input type="number" {...register("customBillingInterval")}/>
+              </div>
+
+              <div className="formField">
+                <label
+                  htmlFor="customBillingIntervalUnit"
+                  
+                >
+                  Interval Unit
+                </label>
+                <select id="customBillingIntervalUnit" {...register("customBillingIntervalUnit")} required>
+                  <option value="day">Days</option>
+                  <option value="week">Weeks</option>
+                  <option value="month">Months</option>
+                  <option value="year">Years</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">

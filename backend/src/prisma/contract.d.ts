@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'fb75ad91cfb5f123745949fe0fceaca2fedc64d89dbd1fafd26787ddf7b11ceb'>;
+  StorageHashBase<'412db71c687924027fb0bc00482782139db65ad13d158a5eedb9c9b278d95949'>;
 export type ExecutionHash =
   ExecutionHashBase<'ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00'>;
 export type ProfileHash =
@@ -265,7 +265,9 @@ export type FieldOutputTypes = {
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly showImage: CodecTypes['pg/bool@1']['output'];
       readonly category: CodecTypes['pg/text@1']['output'];
-      readonly billingCycle: 'weekly' | 'monthly' | 'yearly';
+      readonly billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
+      readonly customBillingInterval: CodecTypes['pg/int4@1']['output'] | null;
+      readonly customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
       readonly isFreeTrial: CodecTypes['pg/bool@1']['output'];
       readonly nextBillingDate: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
@@ -330,7 +332,9 @@ export type FieldInputTypes = {
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly showImage: CodecTypes['pg/bool@1']['input'];
       readonly category: CodecTypes['pg/text@1']['input'];
-      readonly billingCycle: 'weekly' | 'monthly' | 'yearly';
+      readonly billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
+      readonly customBillingInterval: CodecTypes['pg/int4@1']['input'] | null;
+      readonly customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
       readonly isFreeTrial: CodecTypes['pg/bool@1']['input'];
       readonly nextBillingDate: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
@@ -389,10 +393,12 @@ export type StorageColumnTypes = {
       readonly userId: Char<36>;
     };
     readonly subscription: {
-      readonly billingCycle: 'weekly' | 'monthly' | 'yearly';
+      readonly billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
       readonly category: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly customBillingInterval: CodecTypes['pg/int4@1']['output'] | null;
+      readonly customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
       readonly id: Char<36>;
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly isFreeTrial: CodecTypes['pg/bool@1']['output'];
@@ -454,10 +460,12 @@ export type StorageColumnInputTypes = {
       readonly userId: CodecTypes['sql/char@1']['input'];
     };
     readonly subscription: {
-      readonly billingCycle: 'weekly' | 'monthly' | 'yearly';
+      readonly billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
       readonly category: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly customBillingInterval: CodecTypes['pg/int4@1']['input'] | null;
+      readonly customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly isFreeTrial: CodecTypes['pg/bool@1']['input'];
@@ -528,7 +536,9 @@ export namespace Models {
     title: CodecTypes['pg/text@1']['output'];
     showImage: CodecTypes['pg/bool@1']['output'];
     category: CodecTypes['pg/text@1']['output'];
-    billingCycle: 'weekly' | 'monthly' | 'yearly';
+    billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
+    customBillingInterval: CodecTypes['pg/int4@1']['output'] | null;
+    customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
     isFreeTrial: CodecTypes['pg/bool@1']['output'];
     nextBillingDate: CodecTypes['pg/timestamptz-string@1']['output'];
     currency: CodecTypes['pg/text@1']['output'];
@@ -730,6 +740,16 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly customBillingInterval: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly customBillingIntervalUnit: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly isFreeTrial: {
                   readonly nativeType: 'bool';
@@ -977,7 +997,11 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly BillingCycle: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['weekly', 'monthly', 'yearly'];
+              readonly values: readonly ['weekly', 'monthly', 'yearly', 'custom'];
+            };
+            readonly CustomBillingIntervalUnit: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['day', 'week', 'month', 'year'];
             };
           };
         };
@@ -1166,6 +1190,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly customBillingInterval: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly customBillingIntervalUnit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly isFreeTrial: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
@@ -1224,6 +1256,10 @@ type ContractBase = Omit<
                 readonly showImage: { readonly column: 'showImage' };
                 readonly category: { readonly column: 'category' };
                 readonly billingCycle: { readonly column: 'billingCycle' };
+                readonly customBillingInterval: { readonly column: 'customBillingInterval' };
+                readonly customBillingIntervalUnit: {
+                  readonly column: 'customBillingIntervalUnit';
+                };
                 readonly isFreeTrial: { readonly column: 'isFreeTrial' };
                 readonly nextBillingDate: { readonly column: 'nextBillingDate' };
                 readonly currency: { readonly column: 'currency' };
@@ -1452,6 +1488,16 @@ type ContractBase = Omit<
               { readonly name: 'weekly'; readonly value: 'weekly' },
               { readonly name: 'monthly'; readonly value: 'monthly' },
               { readonly name: 'yearly'; readonly value: 'yearly' },
+              { readonly name: 'custom'; readonly value: 'custom' },
+            ];
+          };
+          readonly CustomBillingIntervalUnit: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'day'; readonly value: 'day' },
+              { readonly name: 'week'; readonly value: 'week' },
+              { readonly name: 'month'; readonly value: 'month' },
+              { readonly name: 'year'; readonly value: 'year' },
             ];
           };
         };

@@ -11,7 +11,7 @@ export interface AuthResponse {
 export type SortBy = "price" | "name" | "nextPayment" | "billingCycle";
 export type SortOrder = "asc" | "desc";
 
-type BillingCycle = "weekly" | "monthly" | "yearly";
+type BillingCycle = "weekly" | "monthly" | "yearly" | "custom";
 type Currency = "pln" | "usd";
 
 export type SubscriptionCategory =
@@ -31,6 +31,8 @@ export interface Subscription {
   showImage: boolean;
   title: string;
   billingCycle: BillingCycle;
+  customBillingInterval?: number;
+  customBillingIntervalUnit?: "day" | "week" | "mounth" | "year";
   category: SubscriptionCategory;
   currency: Currency;
   isFreeTrial: boolean;
@@ -43,6 +45,8 @@ export interface CreateSubscription {
   title: string;
   showImage: boolean;
   billingCycle: BillingCycle;
+  customBillingInterval?: number;
+  customBillingIntervalUnit?: "day" | "week" | "mounth" | "year";
   category: SubscriptionCategory;
   currency: Currency;
   isFreeTrial?: boolean;

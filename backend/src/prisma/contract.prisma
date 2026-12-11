@@ -23,6 +23,14 @@ enum BillingCycle {
   weekly
   monthly
   yearly
+  custom
+}
+
+enum CustomBillingIntervalUnit {
+  day
+  week
+  month
+  year
 }
 
 model Subscription {
@@ -33,6 +41,8 @@ model Subscription {
   showImage            Boolean
   category             String
   billingCycle         BillingCycle
+  customBillingInterval Int?
+  customBillingIntervalUnit CustomBillingIntervalUnit?
   isFreeTrial          Boolean                @default(false)
   nextBillingDate      TimestamptzString
   currency             String

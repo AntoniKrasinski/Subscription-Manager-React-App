@@ -1,3 +1,4 @@
+
 import type { Dispatch, SetStateAction } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Subscription } from "../../../types/api";
@@ -33,6 +34,8 @@ const EditSubscriptionForm = ({
         title: subscription.title,
         showImage: subscription.showImage,
         billingCycle: subscription.billingCycle,
+        customBillingInterval: subscription.customBillingInterval ?? undefined,
+        customBillingIntervalUnit: subscription.customBillingIntervalUnit ?? undefined,
         category: subscription.category,
         currency: subscription.currency,
         isFreeTrial: subscription.isFreeTrial,
@@ -43,6 +46,7 @@ const EditSubscriptionForm = ({
   const title = useWatch({ control, name: "title" });
   const showImage = useWatch({ control, name: "showImage" });
   const isFreeTrial = useWatch({ control, name: "isFreeTrial" });
+  const billingCycle = useWatch({ control, name: "billingCycle" });
 
   return (
     <ModalLayout onClick={() => setIsOpen(false)}>
@@ -113,6 +117,7 @@ const EditSubscriptionForm = ({
                 <option value="weekly">Tygodniowo</option>
                 <option value="monthly">Miesięcznie</option>
                 <option value="yearly">Rocznie</option>
+                <option value="custom">Custom</option>
               </select>
             </div>
 
@@ -130,6 +135,35 @@ const EditSubscriptionForm = ({
               </select>
             </div>
           </div>
+
+          {billingCycle === "custom" && (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="formField">
+                <label htmlFor="customBillingInterval">Billing Interval</label>
+                <input
+                  id="customBillingInterval"
+                  type="number"
+                  min="1"
+                  {...register("customBillingInterval")}
+                  required
+                />
+              </div>
+
+              <div className="formField">
+                <label htmlFor="customBillingIntervalUnit">Interval Unit</label>
+                <select
+                  id="customBillingIntervalUnit"
+                  {...register("customBillingIntervalUnit")}
+                  required
+                >
+                  <option value="day">Days</option>
+                  <option value="week">Weeks</option>
+                  <option value="month">Months</option>
+                  <option value="year">Years</option>
+                </select>
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="flex flex-col gap-4">

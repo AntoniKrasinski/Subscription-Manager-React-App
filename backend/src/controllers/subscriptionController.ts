@@ -20,29 +20,43 @@ export const addSubscription = async (req: Request, res: Response) => {
     category,
     currency,
     isFreeTrial,
-
+    customBillingInterval,
+    customBillingIntervalUnit,
     nextBillingDate,
   } = req.body;
   const { user } = req;
-  await db.orm.public.Subscription.create({
-    userId: user.id,
-    showImage,
-    price,
-    title,
-    billingCycle,
-    category,
-    currency,
-    isFreeTrial,
-    nextBillingDate,
-  });
+
+  try {
+    await db.orm.public.Subscription.create({
+      userId: user.id,
+      showImage,
+      price,
+      title,
+      billingCycle,
+      customBillingInterval,
+      customBillingIntervalUnit,
+      category,
+      currency,
+      isFreeTrial,
+      nextBillingDate,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(400).json({
+      error: "Error while adding subscription",
+    });
+  }
   res.status(201).json({
     status: "success",
     data: {
       subscription: {
         userId: user.id,
+        showImage,
         price,
         title,
         billingCycle,
+        customBillingInterval,
+        customBillingIntervalUnit,
         category,
         currency,
         isFreeTrial,
@@ -111,21 +125,6 @@ export const getSortedSubscriptions = async (req: Request, res: Response) => {
       break;
     }
 
-    case "billingCycle": {
-      const cycleOrder = {
-        weekly: 1,
-        monthly: 2,
-        yearly: 3,
-      };
-
-      subscriptions = [...subscriptions].sort((a, b) => {
-        const comparison =
-          cycleOrder[a.billingCycle] - cycleOrder[b.billingCycle];
-
-        return sortOrder === "desc" ? -comparison : comparison;
-      });
-      break;
-    }
   }
 
   res.status(200).json({
@@ -200,10 +199,12 @@ export const editSubscription = async (
   }
 
   const {
-    title,
     showImage,
     price,
+    title,
     billingCycle,
+    customBillingInterval,
+    customBillingIntervalUnit,
     category,
     currency,
     isActive,
@@ -218,6 +219,8 @@ export const editSubscription = async (
     showImage,
     price,
     billingCycle,
+    customBillingInterval,
+    customBillingIntervalUnit,
     category,
     currency,
     isActive,

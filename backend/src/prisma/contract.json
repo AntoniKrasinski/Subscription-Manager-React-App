@@ -47,6 +47,31 @@
               {
                 "name": "yearly",
                 "value": "yearly"
+              },
+              {
+                "name": "custom",
+                "value": "custom"
+              }
+            ]
+          },
+          "CustomBillingIntervalUnit": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "day",
+                "value": "day"
+              },
+              {
+                "name": "week",
+                "value": "week"
+              },
+              {
+                "name": "month",
+                "value": "month"
+              },
+              {
+                "name": "year",
+                "value": "year"
               }
             ]
           }
@@ -239,6 +264,26 @@
                   "kind": "scalar"
                 }
               },
+              "customBillingInterval": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "customBillingIntervalUnit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CustomBillingIntervalUnit",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -339,6 +384,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "customBillingInterval": {
+                  "column": "customBillingInterval"
+                },
+                "customBillingIntervalUnit": {
+                  "column": "customBillingIntervalUnit"
                 },
                 "id": {
                   "column": "id"
@@ -810,9 +861,14 @@
                   "name": "Subscription_currency_check_f9dd20e4"
                 },
                 {
-                  "expression": "\"billingCycle\" IN ('weekly', 'monthly', 'yearly')",
-                  "name": "subscription_billingCycle_check_e3140f33",
+                  "expression": "\"billingCycle\" IN ('weekly', 'monthly', 'yearly', 'custom')",
+                  "name": "subscription_billingCycle_check_a80cce8a",
                   "prefix": "subscription_billingCycle_check"
+                },
+                {
+                  "expression": "\"customBillingIntervalUnit\" IN ('day', 'week', 'month', 'year')",
+                  "name": "subscription_customBillingIntervalUnit_check_8e6344d5",
+                  "prefix": "subscription_customBillingIntervalUnit_check"
                 }
               ],
               "columns": {
@@ -845,6 +901,22 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "customBillingInterval": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "customBillingIntervalUnit": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CustomBillingIntervalUnit",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "id": {
                   "codecId": "sql/char@1",
@@ -1193,7 +1265,17 @@
               "values": [
                 "weekly",
                 "monthly",
-                "yearly"
+                "yearly",
+                "custom"
+              ]
+            },
+            "CustomBillingIntervalUnit": {
+              "kind": "valueSet",
+              "values": [
+                "day",
+                "week",
+                "month",
+                "year"
               ]
             }
           }
@@ -1202,7 +1284,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fb75ad91cfb5f123745949fe0fceaca2fedc64d89dbd1fafd26787ddf7b11ceb"
+    "storageHash": "412db71c687924027fb0bc00482782139db65ad13d158a5eedb9c9b278d95949"
   },
   "execution": {
     "executionHash": "ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00",

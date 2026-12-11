@@ -6,6 +6,17 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
   const currentDate = new Date();
   const currentMonth = currentDate.getMonth();
   const currentYear = currentDate.getFullYear();
+  const now = new Date();
+  const startOfMonth = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    1,
+  ).toISOString();
+  const startOfNextMonth = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    1,
+  ).toISOString();
   const { user } = req;
 
   const userSubscriptions = await db.orm.public.Subscription.where({
@@ -21,9 +32,48 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
     user.id,
   );
 
+  //
   let thisMonthSpending = subscriptionsWithUserCurrency.reduce(
     (total, subscription) => {
       const billingDate = new Date(subscription.nextBillingDate);
+
+      if (subscription.billingCycle === "custom") {
+        const interval = subscription.customBillingInterval!;
+        const unit = subscription.customBillingIntervalUnit!;
+
+        const customBillingCounting = () => {
+          switch (unit) {
+            case "day":
+              billingDate.setDate(billingDate.getDate() + interval);
+              break;
+            case "week":
+              billingDate.setDate(billingDate.getDate() + interval * 7);
+              break;
+            case "month":
+              billingDate.setMonth(billingDate.getMonth() + interval);
+              break;
+            case "year":
+              billingDate.setFullYear(billingDate.getFullYear() + interval);
+              break;
+          }
+        };
+
+        while (
+          billingDate.getFullYear() < currentYear ||
+          (billingDate.getFullYear() === currentYear &&
+            billingDate.getMonth() < currentMonth)
+        ) {
+          customBillingCounting();
+        }
+
+        while (
+          billingDate.getFullYear() === currentYear &&
+          billingDate.getMonth() === currentMonth
+        ) {
+          total += subscription.price;
+          customBillingCounting();
+        }
+      }
 
       if (subscription.billingCycle === "weekly") {
         while (
@@ -60,19 +110,6 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
     0,
   );
 
-  const now = new Date();
-  const startOfMonth = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    1,
-  ).toISOString();
-
-  const startOfNextMonth = new Date(
-    now.getFullYear(),
-    now.getMonth() + 1,
-    1,
-  ).toISOString();
-
   const paidInThisMounth = await db.orm.public.SubscriptionsHistory.include(
     "subscription",
     (s) => s.where({ userId: user.id }),
@@ -90,6 +127,7 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
     (total, paid) => total + paid.price,
     thisMonthSpending,
   );
+  //
 
   const yearlySpending = subscriptionsWithUserCurrency.reduce(
     (total, subscription) => {
@@ -102,6 +140,33 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
 
         case "yearly":
           return total + subscription.price;
+
+        case "custom": {
+          const interval = subscription.customBillingInterval!;
+          const unit = subscription.customBillingIntervalUnit!;
+
+          let paymentsPerYear = 0;
+
+          switch (unit) {
+            case "day":
+              paymentsPerYear = 365 / interval;
+              break;
+
+            case "week":
+              paymentsPerYear = 52 / interval;
+              break;
+
+            case "month":
+              paymentsPerYear = 12 / interval;
+              break;
+
+            case "year":
+              paymentsPerYear = 1 / interval;
+              break;
+          }
+
+          return total + subscription.price * paymentsPerYear;
+        }
 
         default:
           return total;
@@ -140,7 +205,13 @@ export const getCategoriesStats = async (req: Request, res: Response) => {
 
   const subscriptionCategoriesStats = subscriptionsWithUserCurrency.reduce(
     (acc, subscription) => {
-      const { category, price, billingCycle } = subscription;
+      const {
+        category,
+        price,
+        billingCycle,
+        customBillingInterval,
+        customBillingIntervalUnit,
+      } = subscription;
 
       if (!acc[category]) {
         acc[category] = {
@@ -167,6 +238,35 @@ export const getCategoriesStats = async (req: Request, res: Response) => {
           monthlyPrice = price * (52 / 12);
           yearlyPrice = price * 52;
           break;
+
+        case "custom": {
+          const interval = customBillingInterval!;
+          const unit = customBillingIntervalUnit!;
+
+          let paymentsPerYear = 0;
+
+          switch (unit) {
+            case "day":
+              paymentsPerYear = 365 / interval;
+              break;
+
+            case "week":
+              paymentsPerYear = 52 / interval;
+              break;
+
+            case "month":
+              paymentsPerYear = 12 / interval;
+              break;
+
+            case "year":
+              paymentsPerYear = 1 / interval;
+              break;
+          }
+
+          yearlyPrice = price * paymentsPerYear;
+          monthlyPrice = yearlyPrice / 12;
+          break;
+        }
       }
 
       acc[category].monthlySpending += monthlyPrice;
